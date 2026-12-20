@@ -14,6 +14,38 @@ import static org.junit.Assert.assertTrue;
 public class DiagnosticLoggerConcurrencyTest {
 
     @Test
+    public void diagnosticsSinkRecordsGatingAndThrottlingCounts() throws Exception {
+        AtomicInteger infoCount = new AtomicInteger(0);
+        AtomicInteger debugCount = new AtomicInteger(0);
+        DiagnosticLogger logger = new DiagnosticLogger("TestTag", new DiagnosticLogger.LogSink() {
+            @Override
+            public void info(String tag, String message) {
+                infoCount.incrementAndGet();
+            }
+
+            @Override
+            public void debug(String tag, String message) {
+                debugCount.incrementAndGet();
+            }
+        });
+
+        logger.diagnostic("disabled_event", "m=1");
+        assertEquals(0, debugCount.get());
+
+        logger.info("boot");
+        assertEquals(1, infoCount.get());
+
+        logger.setDiagnosticsEnabled(true);
+        logger.throttledDiagnostic("dup", "m=1", 60L);
+        logger.throttledDiagnostic("dup", "m=2", 60L);
+        assertEquals(1, debugCount.get());
+
+        Thread.sleep(80L);
+        logger.throttledDiagnostic("dup", "m=3", 60L);
+        assertEquals(2, debugCount.get());
+    }
+
+    @Test
     public void diagnosticsGatingTogglesCleanly() {
         DiagnosticLogger logger = new DiagnosticLogger("TestTag");
 

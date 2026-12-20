@@ -10,7 +10,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import java.util.concurrent.atomic.AtomicBoolean
 
-class PreferencesManager(private val context: Context) {
+class PreferencesManager(context: Context) {
+    private val appContext: Context = context.applicationContext ?: context
     companion object {
         const val PREFS_NAME = "smscguard_prefs"
 
@@ -27,8 +28,6 @@ class PreferencesManager(private val context: Context) {
 
         @Volatile
         private var activeInstance: PreferencesManager? = null
-        @Volatile
-        private var pendingSync = false
 
         private val serviceListener = object : XposedServiceHelper.OnServiceListener {
             override fun onServiceBind(service: XposedService) {
@@ -71,7 +70,7 @@ class PreferencesManager(private val context: Context) {
         get() = PreferencesManager.frameworkInfo
 
     fun openPreferences(): SharedPreferences {
-        return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        return appContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
     }
 
     fun ensureSchemaVersion(prefs: SharedPreferences) {
@@ -104,12 +103,14 @@ class PreferencesManager(private val context: Context) {
     fun syncToRemote(prefs: SharedPreferences): Boolean {
         val service = sharedService
         if (service == null) {
-            pendingSync = true
             return false
         }
         return runCatching {
-            service.getRemotePreferences(PREFS_NAME).edit {
-                prefs.all.forEach { (key, value) ->
+            val remote = service.getRemotePreferences(PREFS_NAME)
+            val localEntries = prefs.all
+            remote.edit {
+                remote.all.keys.filterNot { localEntries.containsKey(it) }.forEach { remove(it) }
+                localEntries.forEach { (key, value) ->
                     when (value) {
                         is Boolean -> putBoolean(key, value)
                         is Int -> putInt(key, value)
@@ -120,7 +121,6 @@ class PreferencesManager(private val context: Context) {
                     }
                 }
             }
-            pendingSync = false
             true
         }.getOrDefault(false)
     }

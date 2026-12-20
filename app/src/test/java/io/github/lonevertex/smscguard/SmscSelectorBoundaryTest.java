@@ -165,6 +165,34 @@ public class SmscSelectorBoundaryTest {
     }
 
     @Test
+    public void slotWithEmptyConfiguredSmscPreservesOriginal() {
+        SmscSelectionConfig emptySlotConfig = new SmscSelectionConfig(
+                "",
+                null,
+                Collections.emptyMap(),
+                Collections.emptyMap(),
+                Collections.emptySet()
+        );
+        SmscSelector.SelectionResult r0 = SmscSelector.selectSmscDetailed(0, "", "", emptySlotConfig);
+        assertFalse(r0.replacementAuthorized);
+        assertNull(r0.smsc);
+        assertEquals(SmscSelector.DecisionReason.UNKNOWN_ROUTING_SIGNALS, r0.reason);
+
+        SmscSelector.SelectionResult r1 = SmscSelector.selectSmscDetailed(1, "", "", emptySlotConfig);
+        assertFalse(r1.replacementAuthorized);
+        assertNull(r1.smsc);
+        assertEquals(SmscSelector.DecisionReason.UNKNOWN_ROUTING_SIGNALS, r1.reason);
+    }
+
+    @Test
+    public void slotContradictedByCarrierSignalsPreservesOriginal() {
+        SmscSelector.SelectionResult result = SmscSelector.selectSmscDetailed(0, "60201", "Orange Egypt", config);
+        assertFalse(result.replacementAuthorized);
+        assertNull(result.smsc);
+        assertEquals(SmscSelector.DecisionReason.AMBIGUOUS_CARRIER_SIGNALS, result.reason);
+    }
+
+    @Test
     public void zeroPiiExposureGuaranteed() {
         SmscSelector.SelectionResult result = SmscSelector.selectSmscDetailed(0, "60202", "Vodafone Egypt", config);
         // Reason must be an enum name, not user data
