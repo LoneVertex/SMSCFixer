@@ -18,8 +18,8 @@ done
   exit 67
 }
 
-EXPECTED_CANDIDATE_SHA="$(sed -n 's/^[[:space:]]*"artifact_sha256"[[:space:]]*:[[:space:]]*"\([0-9a-f][0-9a-f]*\)".*/\1/p' "${MANIFEST}" | head -n 1)"
-EXPECTED_STATUS="$(sed -n 's/^[[:space:]]*"artifact_status"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' "${MANIFEST}" | head -n 1)"
+EXPECTED_CANDIDATE_SHA="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1], encoding="utf-8")).get("artifact_sha256",""))' "${MANIFEST}")"
+EXPECTED_STATUS="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1], encoding="utf-8")).get("artifact_status",""))' "${MANIFEST}")"
 if [[ -z "${EXPECTED_CANDIDATE_SHA}" || "${EXPECTED_STATUS}" != "unsigned_release_candidate" ]]; then
   echo "Manifest is missing expected unsigned candidate identity." >&2
   exit 68
