@@ -1,7 +1,6 @@
 package io.github.lonevertex.smscguard;
 
 import java.util.LinkedHashMap;
-import java.util.Map;
 
 /** Minimal synchronized TTL cache with a strict size bound for hook-path metadata. */
 final class BoundedTtlCache<K, V> {
