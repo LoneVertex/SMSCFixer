@@ -5,78 +5,25 @@
     android:viewportWidth="108"
     android:viewportHeight="108">
 
-    <!-- Shield Base Fill (Deep Elevated Surface) -->
-    <path
-        android:fillColor="#0D223F"
-        android:pathData="M 54,25 C 63,25 71,28 76,32 C 76.5,45 74.5,58 68,69 C 63.5,76 58,80 54,82 C 50,80 44.5,76 40,69 C 33.5,58 31.5,45 32,32 C 37,28 45,25 54,25 Z" />
+    <!-- Folded Ribbon SIM-Prism (strictly within 66dp safe zone: x=31..77, y=26..82) -->
 
-    <!-- Shield Protective Border (Electric Teal) -->
-    <path
-        android:strokeColor="#14C8D1"
-        android:strokeWidth="2.5"
-        android:strokeLineCap="round"
-        android:strokeLineJoin="round"
-        android:fillColor="#00000000"
-        android:pathData="M 54,25 C 63,25 71,28 76,32 C 76.5,45 74.5,58 68,69 C 63.5,76 58,80 54,82 C 50,80 44.5,76 40,69 C 33.5,58 31.5,45 32,32 C 37,28 45,25 54,25 Z" />
-
-    <!-- Inner SMS Chat Bubble Fill -->
-    <path
-        android:fillColor="#132F54"
-        android:pathData="M 44,37 H 64 C 66.8,37 69,39.2 69,42 V 53 C 69,55.8 66.8,58 64,58 H 51 L 42.5,64.5 C 41.5,65.2 40.5,64.5 40.8,63.5 L 42,58 C 39.8,57.5 39,55.5 39,53 V 42 C 39,39.2 41.2,37 44,37 Z" />
-
-    <!-- Inner SMS Chat Bubble Stroke -->
-    <path
-        android:strokeColor="#234A75"
-        android:strokeWidth="1.5"
-        android:strokeLineJoin="round"
-        android:fillColor="#00000000"
-        android:pathData="M 44,37 H 64 C 66.8,37 69,39.2 69,42 V 53 C 69,55.8 66.8,58 64,58 H 51 L 42.5,64.5 C 41.5,65.2 40.5,64.5 40.8,63.5 L 42,58 C 39.8,57.5 39,55.5 39,53 V 42 C 39,39.2 41.2,37 44,37 Z" />
-
-    <!-- Slot 0 Primary Routing Vector (Vodafone Teal: Dot + Arrow) -->
+    <!-- Top Ribbon (Slot 0 — Electric Teal): chamfered SIM top + implied upper arrow flank -->
     <path
         android:fillColor="#14C8D1"
-        android:pathData="M 45,42.5 A 1.5,1.5 0 1,0 45,45.5 A 1.5,1.5 0 1,0 45,42.5 Z" />
-    <path
-        android:strokeColor="#14C8D1"
-        android:strokeWidth="2"
-        android:strokeLineCap="round"
-        android:strokeLineJoin="round"
-        android:pathData="M 45,44 L 58,44" />
-    <path
-        android:fillColor="#14C8D1"
-        android:pathData="M 57,41.5 L 63,44 L 57,46.5 Z" />
+        android:pathData="M 38,26 L 60,26 L 75,41 L 75,52 L 66,52 L 66,44 L 56,34 L 41,34 C 38.8,34 37,35.8 37,38 L 37,43 L 49,43 L 57,51 L 47,51 L 43,47 L 36,47 C 33.2,47 31,44.8 31,42 L 31,33 C 31,29.1 34.1,26 38,26 Z" />
 
-    <!-- Slot 1 Secondary Routing Vector (Orange Amber: Dot + Arrow) -->
+    <!-- Top Ribbon Inner Fold Shadow -->
     <path
-        android:fillColor="#FF9800"
-        android:pathData="M 45,49.5 A 1.5,1.5 0 1,0 45,52.5 A 1.5,1.5 0 1,0 45,49.5 Z" />
-    <path
-        android:strokeColor="#FF9800"
-        android:strokeWidth="2"
-        android:strokeLineCap="round"
-        android:strokeLineJoin="round"
-        android:pathData="M 45,51 L 58,51" />
-    <path
-        android:fillColor="#FF9800"
-        android:pathData="M 57,48.5 L 63,51 L 57,53.5 Z" />
+        android:fillColor="#0EA5B2"
+        android:pathData="M 31,42 C 31,44.8 33.2,47 36,47 L 43,47 L 47,51 L 57,51 L 52,46 L 38,46 C 36.3,46 35,44.7 35,43 L 35,38 C 35,36.1 36,34.4 37.6,33.4 L 31,38 Z" />
 
-    <!-- Dual SIM Routing Hub Nodes at Shield Base -->
+    <!-- Bottom Ribbon (Slot 1 — Warm Amber): SIM base + implied lower arrow flank -->
     <path
-        android:fillColor="#14C8D1"
-        android:pathData="M 48,69.8 A 2.2,2.2 0 1,0 48,74.2 A 2.2,2.2 0 1,0 48,69.8 Z" />
-    <path
-        android:fillColor="#FF9800"
-        android:pathData="M 60,69.8 A 2.2,2.2 0 1,0 60,74.2 A 2.2,2.2 0 1,0 60,69.8 Z" />
+        android:fillColor="#FFB547"
+        android:pathData="M 75,56 L 75,75 C 75,78.9 71.9,82 68,82 L 38,82 C 34.1,82 31,78.9 31,75 L 31,66 C 31,63.2 33.2,61 36,61 L 43,61 L 47,57 L 57,57 L 49,65 L 37,65 L 37,70 C 37,72.2 38.8,74 41,74 L 64,74 C 65.1,74 66,73.1 66,72 L 66,56 Z" />
 
-    <!-- Subtle Connection Traces to Base Nodes -->
+    <!-- Bottom Ribbon Inner Fold Shadow -->
     <path
-        android:strokeColor="#14C8D1"
-        android:strokeWidth="1.5"
-        android:strokeLineCap="round"
-        android:pathData="M 48,65 L 48,70" />
-    <path
-        android:strokeColor="#FF9800"
-        android:strokeWidth="1.5"
-        android:strokeLineCap="round"
-        android:pathData="M 60,65 L 60,70" />
+        android:fillColor="#D98A1F"
+        android:pathData="M 31,75 C 31,78.9 34.1,82 38,82 L 68,82 C 71.9,82 75,78.9 75,75 L 66,72 C 66,73.1 65.1,74 64,74 L 41,74 C 38.8,74 37,72.2 37,70 L 31,71 Z" />
 </vector>
