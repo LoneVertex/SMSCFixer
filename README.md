@@ -10,7 +10,7 @@
 
 <p align="center">
   <a href="https://github.com/LoneVertex/SMSCFixer/actions/workflows/ci.yml"><img src="https://github.com/LoneVertex/SMSCFixer/actions/workflows/ci.yml/badge.svg" alt="CI Status" /></a>
-  <a href="https://github.com/LoneVertex/SMSCFixer/releases/latest"><img src="https://img.shields.io/badge/Release-v2.1.0-0080FF?logo=github" alt="Latest Release: v2.1.0" /></a>
+  <a href="https://github.com/LoneVertex/SMSCFixer/releases/latest"><img src="https://img.shields.io/badge/Release-v2.2.0-0080FF?logo=github" alt="Latest Release: v2.2.0" /></a>
   <a href="https://developer.android.com"><img src="https://img.shields.io/badge/Android-API%2021--36-3DDC84?logo=android&logoColor=white" alt="Android API 21-36" /></a>
   <a href="https://github.com/libxposed"><img src="https://img.shields.io/badge/libxposed-API%20102-8A2BE2" alt="Libxposed API 102" /></a>
   <a href="https://kotlinlang.org"><img src="https://img.shields.io/badge/Kotlin-2.0.0-7F52FF?logo=kotlin&logoColor=white" alt="Kotlin" /></a>
@@ -61,7 +61,7 @@ Custom carrier addresses can be entered directly in the settings dashboard using
 2. An active LSPosed framework installation (e.g., [LSPosed](https://github.com/LSPosed/LSPosed) or modern Zygisk-based variants).
 
 ### Quick Start
-1. Download the latest official signed release APK (`smscguard-v2.1.0-release-signed.apk`) from [GitHub Releases](https://github.com/LoneVertex/SMSCFixer/releases/latest).
+1. Download the latest official signed release APK (`smscguard-v2.2.0-release-signed.apk`) from [GitHub Releases](https://github.com/LoneVertex/SMSCFixer/releases/latest).
 2. Install the APK onto your device.
 3. Open **LSPosed Manager**, navigate to the **Modules** tab, and toggle **SMSC Guard** ON.
 4. LSPosed Manager will automatically detect the declared `xposedscope` and pre-select the recommended applications (`System Framework (android)`, `Google Messages (com.google.android.apps.messaging)`, and `MMS (com.android.mms)`). Confirm the scope or add custom OEM messaging packages if applicable.
@@ -77,7 +77,7 @@ All official production builds are signed using a dedicated 4096-bit RSA release
 
 ```bash
 # Verify signature schemes (v1, v2, v3) and certificate fingerprint
-apksigner verify --verbose --print-certs smscguard-v2.1.0-release-signed.apk
+apksigner verify --verbose --print-certs smscguard-v2.2.0-release-signed.apk
 ```
 
 **Official Signer Certificate Identity:**
@@ -88,12 +88,11 @@ Signer #1 certificate SHA-256: 80:5F:3E:1F:6C:04:E5:A2:0F:10:20:54:85:E7:E5:F0:7
 Signer #1 certificate SHA-1:   DB:13:52:64:A2:8F:40:C7:7A:DE:E4:15:26:E2:11:F3:95:14:C0:C4
 ```
 
-### v2.1.0 Artifact Checksums
+### v2.2.0 Artifact Checksums
 ```text
-a2ba366c924892d5350626c59301bdc5eec6f57957e178d6a68b91450fc43bda  smscguard-v2.1.0-release-signed.apk
-d8765a6adacfe309058491755caaf35ed20165c482545b970049359bedaae06f  app-release-unsigned.apk
-932dcfdad129fd70b74f46c940c0838891a3323c551cb8d04c03f7f34f8de949  smscguard-v2.1.0-debug.apk
-cc153281882b5a61f82c135a5efa73caa3a6357e7158d8ef9054c2390692f9db  smscguard-release-candidate.json
+ecfb0dab1fcd0633d5b7916546e065a97b12ec01197a04d716afc08f6a48c4b6  smscguard-v2.2.0-release-signed.apk
+d34da0337c9ce8c79c473d58eb70d6fe04f2c5a9292374b8d45451df9b413f13  app-release-unsigned.apk
+146f6983601a280bb0093691e142915617f57c2673743753605d8f3575651afc  smscguard-release-candidate.json
 ```
 
 ---
