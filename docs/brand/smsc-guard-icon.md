@@ -1,34 +1,32 @@
-# SMSC Guard Icon Asset Record: "The Routed Shield"
+# SMSC Guard Icon: Folded Ribbon SIM-Prism
 
-## Asset Identity & Visual Metaphor
+## Visual Identity
 
-The SMSC Guard launcher identity is **"The Routed Shield"**, designed for the v2.0.0 modern libxposed release and Android API 26–36+:
-- **Protective Shield**: Represents security, fail-safe interception, and robust system-level protection in the telephony stack.
-- **SMS Chat Bubble**: Encapsulated within the shield, establishing unambiguous domain context as a messaging-layer controller.
-- **Dual Parallel Routing Vectors**: Two subtle forward routing arrows inside the bubble representing clean dual-SIM slot routing:
-  - **Slot 0 (Vodafone)**: Electric Teal (`#14C8D1`) node and routing vector.
-  - **Slot 1 (Orange)**: Vibrant Amber (`#FF9800`) node and routing vector.
-- **Dual SIM Hub Base**: Tonal indicators and telemetry traces at the shield apex reinforcing multi-SIM routing fidelity.
+Starting with `v2.2.0`, SMSC Guard uses the **Folded Ribbon SIM-Prism** adaptive icon (replacing the v2.0.0 "The Routed Shield" icon):
+
+- **Top Ribbon (Slot 0 — Vodafone):** Chamfered SIM top corner with an implied upper arrow flank in electric teal (`#14C8D1`) and inner fold shadow (`#0EA5B2`).
+- **Bottom Ribbon (Slot 1 — Orange):** Matching SIM base with an implied lower arrow flank in warm amber (`#FFB547`) and inner fold shadow (`#D98A1F`).
+- **Background:** Dark canvas (`#07152B`) with a subtle inner disc (`#0B1E38`, radius `40` dp).
 
 ## Technical Specifications
 
-- **Adaptive Viewport**: $108 \times 108$ dp total canvas (`android:viewportWidth="108"`, `android:viewportHeight="108"`), center at $(54, 54)$.
-- **Safe Zone Conformance**: Foregrounds sit strictly within the canonical $66$ dp safe diameter (max radius $31.11$ dp from center at shoulders $(76, 32)$ and $(32, 32)$), guaranteeing 100% visibility without clipping on circular, squircle, or rounded-rectangle OEM masks.
-- **Material You Dynamic Theming**: Fully supports Android 13+ (API 33+) dynamic theming through `<monochrome>` layer (`ic_launcher_monochrome.xml`), cleanly tinting the shield, bubble, and routing paths to match wallpaper palette tokens.
+- **Adaptive Viewport:** `108 × 108` dp (`android:viewportWidth="108"`, `android:viewportHeight="108"`), centered at `(54, 54)`.
+- **Safe Zone:** Both ribbons stay inside `x = 31..75` and `y = 26..82`, fitting within the Android `66` dp adaptive safe zone across circle, squircle, and rounded-square masks.
+- **Dynamic Theming:** `ic_launcher_monochrome.xml` provides single-color `#FFFFFF` silhouettes of both ribbons for Android 13+ (API 33+) themed icons.
 
-## Source and Derivatives
+## Source & Derivatives
 
 | Asset | Path | Purpose |
-|---|---|---|
-| Master Vector Source | `assets/brand/smsc-guard-icon.svg` | Scalable $1920 \times 1920$ vector design master. |
-| Master Raster Master | `assets/brand/smsc-guard-icon-master.png` | Canonical high-resolution $1920 \times 1920$ raster reference. |
-| Deterministic Generator | `scripts/generate_launcher_assets.py` | Python script resizing the master into legacy density mipmaps with circular masking for round icons. |
-| Adaptive Foreground | `app/src/main/res/drawable/ic_launcher_foreground.xml` | API 26+ vector foreground featuring The Routed Shield. |
-| Adaptive Background | `app/src/main/res/drawable/ic_launcher_background.xml` | API 26+ Material 3 dark surface vector background (`#07152B`, `#0E223D`, `#142C4C`). |
-| Material You Monochrome | `app/src/main/res/drawable/ic_launcher_monochrome.xml` | API 33+ vector silhouette for dynamic wallpaper theming. |
-| Adaptive Configurations | `app/src/main/res/mipmap-anydpi-v26/` | XML descriptors linking background, foreground, and monochrome layers. |
-| Legacy Densities | `app/src/main/res/mipmap-*/ic_launcher.png` and `ic_launcher_round.png` | Pre-API 26 legacy launcher mipmaps (`mdpi` through `xxxhdpi`). |
+| :--- | :--- | :--- |
+| Master Vector | `assets/brand/smsc-guard-icon.svg` | `1080 × 1080` SVG (`0 0 108 108` viewBox). |
+| Master Raster | `assets/brand/smsc-guard-icon-master.png` | `1920 × 1920` RGBA PNG reference. |
+| Mipmap Generator | `scripts/generate_launcher_assets.py` | Resizes master PNG into legacy mipmaps with circular masking for round icons. |
+| Adaptive Foreground | `app/src/main/res/drawable/ic_launcher_foreground.xml` | API 26+ foreground vector drawables. |
+| Adaptive Background | `app/src/main/res/drawable/ic_launcher_background.xml` | API 26+ dark surface and disc background. |
+| Monochrome Layer | `app/src/main/res/drawable/ic_launcher_monochrome.xml` | API 33+ themed icon silhouette. |
+| Adaptive Descriptors | `app/src/main/res/mipmap-anydpi-v26/` | XML linking background, foreground, and monochrome layers. |
+| Legacy Mipmaps | `app/src/main/res/mipmap-*/ic_launcher*.png` | Pre-API 26 launcher PNGs (`mdpi` through `xxxhdpi`). |
 
 ## Usage Rules
 
-Use the mark only for SMSC Guard application and LSPosed module identity. Do not add raw carrier text or sensitive configuration strings to the icon. Any future visual refresh must preserve Android adaptive-icon safe-zone constraints and undergo AAPT2 vector verification.
+Keep this mark for SMSC Guard app and LSPosed module branding. Do not embed carrier names or configuration strings in the icon, and preserve the `66` dp adaptive safe zone in future edits.

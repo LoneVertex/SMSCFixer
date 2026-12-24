@@ -2,7 +2,7 @@
 
 ## Purpose
 
-SMSC Guard v2.0.0 features a safety-first, dark-technical configuration dashboard engineered using **Jetpack Compose** and **Material 3 (Material You)**. The settings interface provides clear visibility into active LSPosed framework connectivity, per-slot SMSC configurations, target package scoping, and redacted diagnostics while maintaining strict zero-PII security boundaries.
+SMSC Guard uses a dark Jetpack Compose and Material 3 dashboard. It shows live LSPosed service status, per-slot SMSC fields, target package scoping, and redacted diagnostics without logging or storing PII.
 
 > **Design Principle:** Visual clarity and confidence must not compromise telephony stability. The interface configures and monitors guarded routing behavior; it does not claim to detect every carrier, device, or LSPosed condition.
 
@@ -79,6 +79,6 @@ The design is anchored in a cyber-technical palette optimized for dark system th
 ## Accessibility & Safety Preservation
 
 1. **Touch Targets:** All interactive elements (save button, self-check button, package chip delete actions) maintain at least a 48dp touch target.
-2. **Strict Validation:** Input fields validate against strict E.164 international phone number formats (`+[1-9][0-9]{1,14}`). Invalid input disables the save action and renders assistive error messages.
+2. **E.164 Validation:** Input fields validate against `STRICT_E164_PATTERN` (`^\+[0-9]{5,15}$`) in `SmscConfigSchema.java`. Invalid input disables the save action and shows an error message.
 3. **Fail-Safe Preserving:** Explanatory text clearly communicates that unknown or contradictory signals preserve the system's original SMSC without blocking delivery.
 4. **Privacy:** No raw SMS messages, recipient numbers, or personal data are ever surfaced or stored.

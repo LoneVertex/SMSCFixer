@@ -5,7 +5,7 @@
 </p>
 
 <p align="center">
-  <strong>Deterministic, privacy-first Android LSPosed module that guarantees correct Short Message Service Center (SMSC) routing on dual-SIM devices.</strong>
+  <strong>Android LSPosed module that enforces the right SMSC per SIM slot on dual-SIM devices without logging PII.</strong>
 </p>
 
 <p align="center">
@@ -22,22 +22,22 @@
 
 ## Overview
 
-On dual-SIM Android smartphones, modern messaging applications and telephony frameworks frequently suffer from silent SMS dispatch failures. When sending text messages from secondary SIM slots, the system may inadvertently query the active data SIM's Service Center Address (SMSC) or supply an empty routing address, resulting in carrier error code 28/38 or silent transmission drops.
+On dual-SIM Android phones, sending an SMS from the secondary SIM can fail silently or return carrier error 28/38 when the framework uses the active data SIM's Service Center Address (SMSC) or passes an empty value.
 
-**SMSC Guard** (`io.github.lonevertex.smscguard`) resolves this by intercepting public `android.telephony.SmsManager` dispatch calls at the framework level via **LSPosed**. It deterministically verifies the active subscription and physical SIM slot, maps it to the verified carrier SMSC, and replaces the routing address in-flight before the packet reaches the Radio Interface Layer (RIL).
+**SMSC Guard** (`io.github.lonevertex.smscguard`) intercepts public `android.telephony.SmsManager` send methods through **LSPosed**, resolves the active subscription and SIM slot, and replaces the SMSC before the request reaches the Radio Interface Layer (RIL).
 
-If carrier signals are conflicting or slot evidence is indeterminate, SMSC Guard enforces a **strict fail-safe preservation policy**: the original SMSC is never modified or guessed.
+If carrier signals conflict or slot identity is unclear, SMSC Guard leaves the original SMSC untouched instead of guessing.
 
 ---
 
 ## Architectural Highlights
 
-- **Libxposed API 102 Native:** Completely modernized to `io.github.libxposed:api:102.0.0` and `service:102.0.0`, leveraging protective exception modes, modern dex hook engines, and OkHttp-style composable interceptor chains (`SmscGuardModule.kt`).
-- **Secure Service-Based IPC:** Permanently eliminates deprecated `xposedsharedprefs` and obsolete `Context.MODE_WORLD_READABLE` filesystem permissions. Cross-process configuration is synchronized via `io.github.libxposed.service.XposedProvider` and `RemotePreferences`.
-- **Zero-Dependency Reflection Engine (`ReflectUtils`):** Clean separation from legacy `XposedHelpers`. Built on thread-safe, cached Java reflection with comprehensive primitive-to-wrapper assignability and null-argument resolution.
-- **Material 3 Dynamic Settings UI:** A modern Jetpack Compose dashboard (`SettingsDashboard.kt`, `SettingsViewModel.kt`) supporting dynamic theming (Material You), live LSPosed framework connection telemetry badges, per-slot E.164 phone number validation, and target scope management.
-- **Privacy by Design (Zero PII):** SMS message content, recipient phone numbers, IMSI/IMEI, and personal data are **never** inspected, captured, or logged. Diagnostic logs are strictly redacted and throttled.
-- **Hermetic Testing Gate:** Verified by 86 automated unit tests, strict Android Lint analysis, and signed release verification scripts.
+- **Libxposed API 102:** Targets `io.github.libxposed:api:102.0.0` and `service:102.0.0`, using protective exception mode and composable interceptor chains (`SmscGuardModule.kt`).
+- **Service-Based IPC:** Replaces deprecated `xposedsharedprefs` and `Context.MODE_WORLD_READABLE` permissions with `io.github.libxposed.service.XposedProvider` and `RemotePreferences`.
+- **Standalone Reflection Helper (`ReflectUtils`):** Replaces `XposedHelpers` with cached Java reflection handling primitive widening, wrapper assignability, and null arguments.
+- **Material 3 Settings UI:** Jetpack Compose dashboard (`SettingsDashboard.kt`, `SettingsViewModel.kt`) with dynamic theming, live LSPosed connection status, per-slot E.164 validation, and scope editing.
+- **No PII Logging:** Message text, recipient numbers, and IMSI/IMEI values are never read or logged. Diagnostic logs are redacted and throttled.
+- **Automated Checks:** 86 unit tests, Android Lint, and release verification scripts run on every PR.
 
 ---
 
@@ -124,7 +124,7 @@ Outputs are generated under `app/build/outputs/apk/`:
 ## Verification & Testing
 
 ### Automated Quality Gate
-The repository enforces a 100% hermetic unit testing gate covering all critical components:
+The unit test suite covers routing, reflection, validation, logging, and UI state without requiring a device:
 
 ```bash
 ./gradlew --no-daemon testDebugUnitTest
@@ -172,7 +172,8 @@ SMSCFixer/
 │   │       ├── java_init.list              # Entry point registration
 │   │       └── scope.list                  # Target process scope allowlist
 │   └── src/test/                           # 86 unit tests across 12 test classes + helper
-├── docs/                                   # Architecture, security, operations & audit docs
+├── docs/                                   # Documentation index, security, operations & history
+│   ├── README.md                           # Documentation index
 │   ├── operations/                         # Device compatibility registry & runbooks
 │   ├── production/                         # Migration & rollback evidence
 │   ├── security/                           # Threat models & configuration sharing ADRs
