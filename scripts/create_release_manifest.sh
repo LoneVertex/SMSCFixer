@@ -53,8 +53,7 @@ manifest = {
 }
 with open(out, "w", encoding="utf-8") as fh:
     json.dump(manifest, fh, indent=2)
-    fh.write("
-")
+    fh.write("\n")
 PYEOF
 
 echo "Wrote unsigned release-candidate manifest: ${OUTPUT_PATH}"
