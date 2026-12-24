@@ -1,7 +1,7 @@
 id=io.github.lonevertex.smscguard
 name=SMSC Guard
-version=2.1.0
-versionCode=2010000
+version=2.2.0
+versionCode=2020000
 author=LoneVertex
 description=Route SMSC per SIM slot for Egyptian carriers (Vodafone, Orange)
 minApiVersion=102

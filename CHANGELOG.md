@@ -7,6 +7,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [2.2.0] - 2026-12-24
+
+### Added
+- **Folded Ribbon SIM-Prism Launcher Icon:** Replaced adaptive launcher drawables, monochrome themed icon layer, legacy mipmaps, and SVG/PNG master assets (`assets/brand/`).
+- **SDK 36 Edge-to-Edge Support:** Enabled edge-to-edge rendering in `SettingsActivity`.
+- **Expanded Unit Test Coverage:** Added targeted tests in `DiagnosticLoggerConcurrencyTest`, `ReflectUtilsTest`, `RoutingSignalResolverTest`, `SettingsUiLogicTest`, and `SmscSelectorBoundaryTest`.
+
+### Changed
+- **Lifecycle-Aware Compose State Collection:** Updated `SettingsDashboard`, `SettingsViewModel`, and `SlotRoutingCard` to collect state safely with lifecycle awareness.
+- **Documentation & Config Sync:** Updated README, release docs, security decision doc, and `deploy/production.config.yml` for consistency.
+
+### Fixed
+- **Core Hardening:** Hardened routing resolution (`RoutingSignalResolver`), SMSC selection (`SmscSelector`), reflection caching (`ReflectUtils`), hook signature registration (`HookSignatureRegistry`), hot reload (`SmscGuardModule`), preferences pruning during `syncToRemote()` (`PreferencesManager`), and diagnostic logger concurrency (`DiagnosticLogger`).
+- **E.164 Validation Tightening:** Tightened `STRICT_E164_PATTERN` length bounds in `SmscConfigSchema` from `{5,20}` to `{5,15}` and aligned self-check validation.
+- **Quick Wins & Release Scripts:** Fixed `styles.xml` parent attributes (`values-v23`/`values-v27`), CSV split handling, smoke test grep (`scripts/smoke_test_prod_like.sh`), and JSON handling in release scripts (`scripts/create_release_manifest.sh`, `scripts/verify_signed_release_handoff.sh`).
+
+---
+
 ## [2.1.0] - 2026-09-16
 
 ### Added
@@ -60,6 +78,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Fail-safe preservation logic when carrier signals or slot evidence are ambiguous.
 - XML-based configuration activity for custom SMSC numbers.
 
+[2.2.0]: https://github.com/LoneVertex/SMSCFixer/compare/v2.1.0...v2.2.0
 [2.1.0]: https://github.com/LoneVertex/SMSCFixer/compare/v2.0.0...v2.1.0
 [2.0.0]: https://github.com/LoneVertex/SMSCFixer/compare/v1.0.0...v2.0.0
 [1.0.0]: https://github.com/LoneVertex/SMSCFixer/releases/tag/v1.0.0
