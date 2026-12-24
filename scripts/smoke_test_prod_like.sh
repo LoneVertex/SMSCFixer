@@ -50,7 +50,7 @@ if [[ "${DEVICE_COUNT}" -ne 1 ]]; then
 fi
 
 echo "[3/6] Verifying module APK is installed"
-if ! adb shell pm list packages | grep -q "${PACKAGE_NAME}"; then
+if ! adb shell pm list packages | grep -Fqx "package:${PACKAGE_NAME}"; then
   echo "Package ${PACKAGE_NAME} is not installed." >&2
   exit 1
 fi

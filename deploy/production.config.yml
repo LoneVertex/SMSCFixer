@@ -2,8 +2,8 @@
 app:
   name: SMSC Guard
   package: io.github.lonevertex.smscguard
-  version_name: 2.0.0
-  version_code: 2000000
+  version_name: 2.1.0
+  version_code: 2010000
   module_type: lsposed
 
 deployment:

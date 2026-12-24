@@ -87,8 +87,15 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
         val parsedPackages = SmscConfigSchema.parseAndNormalizeTargetPackages(targetsCsv)
         val isDefaultScope = parsedPackages == DEFAULT_PACKAGES
 
+        val resolvedVersion = runCatching {
+            val app = getApplication<Application>()
+            val info = app.packageManager.getPackageInfo(app.packageName, 0)
+            info.versionName?.let { if (it.startsWith("v")) it else "v$it" }
+        }.getOrNull() ?: "v2.1.0"
+
         _uiState.update { state ->
             state.copy(
+                appVersion = resolvedVersion,
                 primarySmsc = primary,
                 isPrimaryValid = SmscConfigSchema.isStrictE164(primary),
                 secondarySmsc = secondary,
@@ -158,14 +165,16 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
             return
         }
 
-        val updated = LinkedHashSet(_uiState.value.targetPackages).apply { add(input) }
+        val parsedNew = SmscConfigSchema.parsePackages(input)
+        val updated = LinkedHashSet(_uiState.value.targetPackages).apply { addAll(parsedNew) }
+        val displayAdded = parsedNew.joinToString(",")
         _uiState.update {
             it.copy(
                 targetPackages = updated,
                 customPackageInput = "",
                 isCustomPackageValid = true,
                 isDefaultScopeActive = updated == DEFAULT_PACKAGES,
-                status = UiStatus.ResourceMessage(R.string.status_package_added, listOf(input))
+                status = UiStatus.ResourceMessage(R.string.status_package_added, listOf(displayAdded))
             )
         }
     }
@@ -255,7 +264,7 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
         val targetsCsv = prefs.getString(SmscConfigSchema.KEY_TARGET_PACKAGES_CSV, "") ?: ""
 
         val schemaOk = schemaVersion >= SmscConfigSchema.CURRENT_VERSION
-        val smscOk = SmscConfigSchema.isSmscFormatValid(primary) && SmscConfigSchema.isSmscFormatValid(secondary)
+        val smscOk = SmscConfigSchema.isStrictE164(primary) && SmscConfigSchema.isStrictE164(secondary)
         val packagesOk = SmscConfigSchema.isTargetPackagesCsvAcceptable(targetsCsv)
         val parsedTargets = SmscConfigSchema.parseAndNormalizeTargetPackages(targetsCsv)
         val targetScopeOk = parsedTargets.isNotEmpty()
@@ -284,15 +293,18 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
         val decision = when (step) {
             0 -> {
                 val result = SmscSelector.selectSmscDetailed(0, "60202", "Vodafone Egypt", simulatedConfig)
-                "Simulated Send: Slot 0 (Vodafone EG) -> reason=${result.reason} [REPLACED]"
+                val outcome = if (result.replacementAuthorized) "REPLACED" else "PRESERVED"
+                "Simulated Send: Slot 0 (Vodafone EG) -> reason=${result.reason} [$outcome]"
             }
             1 -> {
                 val result = SmscSelector.selectSmscDetailed(1, "60201", "Orange Egypt", simulatedConfig)
-                "Simulated Send: Slot 1 (Orange EG) -> reason=${result.reason} [REPLACED]"
+                val outcome = if (result.replacementAuthorized) "REPLACED" else "PRESERVED"
+                "Simulated Send: Slot 1 (Orange EG) -> reason=${result.reason} [$outcome]"
             }
             else -> {
                 val result = SmscSelector.selectSmscDetailed(-1, "", "", simulatedConfig)
-                "Simulated Send: Unknown Signals -> reason=${result.reason} [PRESERVED]"
+                val outcome = if (result.replacementAuthorized) "REPLACED" else "PRESERVED"
+                "Simulated Send: Unknown Signals -> reason=${result.reason} [$outcome]"
             }
         }
 

@@ -2,7 +2,6 @@ package io.github.lonevertex.smscguard
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -19,7 +18,7 @@ class SettingsUiLogicTest {
         assertTrue(isStrictE164("+20105996500"))
         assertTrue(isStrictE164("+20122000020"))
         assertTrue(isStrictE164("+12345"))
-        assertTrue(isStrictE164("+12345678901234567890")) // 20 digits
+        assertTrue(isStrictE164("+123456789012345")) // 15 digits (ITU-T E.164 max)
 
         // Invalid: missing leading +
         assertFalse(isStrictE164("20105996500"))
@@ -27,7 +26,7 @@ class SettingsUiLogicTest {
 
         // Invalid: too short or too long
         assertFalse(isStrictE164("+1234")) // 4 digits
-        assertFalse(isStrictE164("+123456789012345678901")) // 21 digits
+        assertFalse(isStrictE164("+1234567890123456")) // 16 digits (exceeds E.164 max)
 
         // Invalid: non-digits
         assertFalse(isStrictE164("+2010599650a"))

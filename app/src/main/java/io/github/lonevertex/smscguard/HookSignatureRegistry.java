@@ -25,26 +25,32 @@ final class HookSignatureRegistry {
 
     private static final List<HookSignature> SUPPORTED_SIGNATURES = Collections.unmodifiableList(Arrays.asList(
             signature(
+                    "Android public API level 4+",
                     "sendTextMessage",
                     STRING, STRING, STRING, PENDING_INTENT, PENDING_INTENT
             ),
             signature(
+                    "Android public API level 30+ (messageId)",
                     "sendTextMessage",
                     STRING, STRING, STRING, PENDING_INTENT, PENDING_INTENT, LONG
             ),
             signature(
+                    "Android public API level 4+",
                     "sendDataMessage",
                     STRING, STRING, SHORT, BYTE_ARRAY, PENDING_INTENT, PENDING_INTENT
             ),
             signature(
+                    "Android public API level 4+",
                     "sendMultipartTextMessage",
                     STRING, STRING, ARRAY_LIST, ARRAY_LIST, ARRAY_LIST
             ),
             signature(
+                    "Android public API level 30+ (messageId)",
                     "sendMultipartTextMessage",
                     STRING, STRING, LIST, LIST, LIST, LONG
             ),
             signature(
+                    "Android public API level 31+ (attributionTag, messageId)",
                     "sendMultipartTextMessage",
                     STRING, STRING, LIST, LIST, LIST, STRING, STRING
             )
@@ -80,8 +86,12 @@ final class HookSignatureRegistry {
         return SUPPORTED_SIGNATURES;
     }
 
-    private static HookSignature signature(String methodName, String... parameterTypeNames) {
-        return new HookSignature(methodName, parameterTypeNames, SMSC_ARGUMENT_INDEX, "Android public API level 4+");
+    private static HookSignature signature(
+            String compatibilityNote,
+            String methodName,
+            String... parameterTypeNames
+    ) {
+        return new HookSignature(methodName, parameterTypeNames, SMSC_ARGUMENT_INDEX, compatibilityNote);
     }
 
     static final class HookSignature {

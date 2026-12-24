@@ -36,19 +36,25 @@ ARTIFACT_SHA256="$(sha256sum "${APK_PATH}" | awk '{print $1}')"
 ARTIFACT_NAME="$(basename "${APK_PATH}")"
 GENERATED_AT="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 
-cat > "${OUTPUT_PATH}" <<EOF
-{
-  "release_tag": "${RELEASE_TAG}",
-  "version_name": "${VERSION_NAME}",
-  "version_code": ${VERSION_CODE},
-  "application_id": "${APPLICATION_ID}",
-  "commit_sha": "${COMMIT_SHA}",
-  "artifact_name": "${ARTIFACT_NAME}",
-  "artifact_sha256": "${ARTIFACT_SHA256}",
-  "artifact_status": "unsigned_release_candidate",
-  "signing_owner": "external_controlled_signing_step",
-  "generated_at_utc": "${GENERATED_AT}"
+python3 - "${OUTPUT_PATH}" "${RELEASE_TAG}" "${VERSION_NAME}" "${VERSION_CODE}"   "${APPLICATION_ID}" "${COMMIT_SHA}" "${ARTIFACT_NAME}" "${ARTIFACT_SHA256}" "${GENERATED_AT}" << 'PYEOF'
+import json, sys
+out, tag, vname, vcode, app_id, sha, name, digest, ts = sys.argv[1:10]
+manifest = {
+    "release_tag": tag,
+    "version_name": vname,
+    "version_code": int(vcode),
+    "application_id": app_id,
+    "commit_sha": sha,
+    "artifact_name": name,
+    "artifact_sha256": digest,
+    "artifact_status": "unsigned_release_candidate",
+    "signing_owner": "external_controlled_signing_step",
+    "generated_at_utc": ts,
 }
-EOF
+with open(out, "w", encoding="utf-8") as fh:
+    json.dump(manifest, fh, indent=2)
+    fh.write("
+")
+PYEOF
 
 echo "Wrote unsigned release-candidate manifest: ${OUTPUT_PATH}"

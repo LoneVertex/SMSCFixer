@@ -1,6 +1,5 @@
 package io.github.lonevertex.smscguard;
 
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.Map;

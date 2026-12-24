@@ -2,21 +2,53 @@ package io.github.lonevertex.smscguard;
 
 import android.util.Log;
 
+import java.util.Iterator;
+import java.util.LinkedHashMap;
 import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Centralizes diagnostic gating, redaction, and bounded event throttling.
  * Messages are limited to stable event names and non-sensitive metadata.
  */
 final class DiagnosticLogger {
+    interface LogSink {
+        void info(String tag, String message);
+        void debug(String tag, String message);
+    }
+
+    private static final LogSink ANDROID_LOG_SINK = new LogSink() {
+        @Override
+        public void info(String tag, String message) {
+            try {
+                Log.i(tag, message);
+            } catch (Throwable ignored) {
+                // Fallback for JVM environments without mocked android.util.Log
+            }
+        }
+
+        @Override
+        public void debug(String tag, String message) {
+            try {
+                Log.d(tag, message);
+            } catch (Throwable ignored) {
+                // Fallback for JVM environments without mocked android.util.Log
+            }
+        }
+    };
+
     private static final int MAX_EVENT_KEYS = 64;
     private final String tag;
-    private final Map<String, Long> lastLoggedAt = new ConcurrentHashMap<>();
+    private final LogSink sink;
+    private final Map<String, Long> lastLoggedAt = new LinkedHashMap<>();
     private volatile boolean diagnosticsEnabled;
 
     DiagnosticLogger(String tag) {
+        this(tag, ANDROID_LOG_SINK);
+    }
+
+    DiagnosticLogger(String tag, LogSink sink) {
         this.tag = tag;
+        this.sink = sink != null ? sink : ANDROID_LOG_SINK;
     }
 
     void setDiagnosticsEnabled(boolean enabled) {
@@ -24,20 +56,12 @@ final class DiagnosticLogger {
     }
 
     void info(String eventName) {
-        try {
-            Log.i(tag, "event=" + eventName);
-        } catch (Throwable ignored) {
-            // Fallback for JVM environments without mocked android.util.Log
-        }
+        sink.info(tag, "event=" + eventName);
     }
 
     void diagnostic(String eventName, String metadata) {
         if (diagnosticsEnabled) {
-            try {
-                Log.d(tag, "event=" + eventName + " " + metadata);
-            } catch (Throwable ignored) {
-                // Fallback for JVM environments without mocked android.util.Log
-            }
+            sink.debug(tag, "event=" + eventName + " " + metadata);
         }
     }
 
@@ -62,7 +86,11 @@ final class DiagnosticLogger {
                 return false;
             }
             if (!lastLoggedAt.containsKey(eventKey) && lastLoggedAt.size() >= MAX_EVENT_KEYS) {
-                lastLoggedAt.clear();
+                Iterator<String> oldest = lastLoggedAt.keySet().iterator();
+                if (oldest.hasNext()) {
+                    oldest.next();
+                    oldest.remove();
+                }
             }
             lastLoggedAt.put(eventKey, now);
             return true;

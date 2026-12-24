@@ -1,15 +1,12 @@
 package io.github.lonevertex.smscguard
 
 import android.content.SharedPreferences
-import android.os.Build
 import io.github.libxposed.api.XposedInterface
 import io.github.libxposed.api.XposedModule
 import io.github.libxposed.api.XposedModuleInterface.HotReloadedParam
 import io.github.libxposed.api.XposedModuleInterface.HotReloadingParam
 import io.github.libxposed.api.XposedModuleInterface.PackageReadyParam
-import java.lang.reflect.Method
 import java.util.Collections
-import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
 
 class SmscGuardModule : XposedModule() {
@@ -21,7 +18,6 @@ class SmscGuardModule : XposedModule() {
         const val PREFS_NAME = "smscguard_prefs"
         private const val PRESERVED_DECISION_LOG_THROTTLE_MS = 30_000L
 
-        private val ROM_DIAGNOSTIC_KEYWORDS = arrayOf("a21s", "sm-a217", "infinity x", "infinityx")
         private val HOOKED_SCOPES = Collections.newSetFromMap(ConcurrentHashMap<String, Boolean>())
         private val LOGGER = DiagnosticLogger(TAG)
         private val CONFIGURATION_REPOSITORY = ConfigurationRepository(
@@ -32,13 +28,11 @@ class SmscGuardModule : XposedModule() {
         private val ROUTING_SIGNAL_RESOLVER = RoutingSignalResolver(LOGGER)
 
         @Volatile
-        private var romDiagnosticsEnabled = false
-        @Volatile
-        private var romDiagnosticsInitialized = false
-        @Volatile
         private var runtimeConfig: SmscSelectionConfig = CONFIGURATION_REPOSITORY.buildDefaultConfig()
     }
 
+    private val activeHookHandles = Collections.newSetFromMap(ConcurrentHashMap<XposedInterface.HookHandle, Boolean>())
+    private var remotePrefsRef: SharedPreferences? = null
     private var prefsChangeListener: SharedPreferences.OnSharedPreferenceChangeListener? = null
     @Volatile
     private var processInitialized = false
@@ -73,19 +67,19 @@ class SmscGuardModule : XposedModule() {
         if (processInitialized) return
         synchronized(this) {
             if (processInitialized) return
-            initializeRomDiagnostics()
 
             val remotePrefs = runCatching { getRemotePreferences(PREFS_NAME) }.getOrNull()
             updateConfigFromPrefs(remotePrefs)
 
-            remotePrefs?.let { prefs ->
+            if (remotePrefs != null) {
                 val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, _ ->
-                    updateConfigFromPrefs(prefs)
+                    updateConfigFromPrefs(remotePrefs)
                 }
+                remotePrefsRef = remotePrefs
                 prefsChangeListener = listener
-                prefs.registerOnSharedPreferenceChangeListener(listener)
+                remotePrefs.registerOnSharedPreferenceChangeListener(listener)
+                processInitialized = true
             }
-            processInitialized = true
         }
     }
 
@@ -95,11 +89,24 @@ class SmscGuardModule : XposedModule() {
 
     override fun onHotReloaded(param: HotReloadedParam) {
         super.onHotReloaded(param)
-        HOOKED_SCOPES.clear()
+        synchronized(this) {
+            for (handle in activeHookHandles) {
+                runCatching { handle.unhook() }
+            }
+            activeHookHandles.clear()
+            val listener = prefsChangeListener
+            if (listener != null) {
+                runCatching { remotePrefsRef?.unregisterOnSharedPreferenceChangeListener(listener) }
+            }
+            prefsChangeListener = null
+            remotePrefsRef = null
+            processInitialized = false
+            HOOKED_SCOPES.clear()
+        }
     }
 
     private fun updateConfigFromPrefs(prefs: SharedPreferences?) {
-        val snapshot = CONFIGURATION_REPOSITORY.load(prefs, romDiagnosticsEnabled)
+        val snapshot = CONFIGURATION_REPOSITORY.load(prefs, false)
         runtimeConfig = snapshot.selectionConfig
         LOGGER.setDiagnosticsEnabled(snapshot.diagnosticsEnabled)
     }
@@ -113,7 +120,7 @@ class SmscGuardModule : XposedModule() {
             if (!seenSignatures.add(signature.diagnosticName())) continue
 
             try {
-                hook(method).intercept { chain ->
+                val handle = hook(method).intercept { chain ->
                     if (chain.args.size <= signature.smscArgumentIndex) {
                         return@intercept chain.proceed()
                     }
@@ -145,6 +152,7 @@ class SmscGuardModule : XposedModule() {
                     LOGGER.diagnostic("smsc_replaced", "reason=" + selection.reason)
                     return@intercept chain.proceed(newArgs)
                 }
+                activeHookHandles.add(handle)
                 hookedCount++
                 LOGGER.diagnostic("hook_installed", "signature=" + signature.diagnosticName())
             } catch (error: Throwable) {
@@ -154,24 +162,5 @@ class SmscGuardModule : XposedModule() {
         }
         LOGGER.info("hook_summary count=$hookedCount")
         return hookedCount
-    }
-
-    private fun initializeRomDiagnostics() {
-        if (romDiagnosticsInitialized) return
-        romDiagnosticsEnabled = detectRomDiagnosticsEnabled()
-        romDiagnosticsInitialized = true
-        if (romDiagnosticsEnabled) {
-            LOGGER.info("rom_diagnostics_enabled")
-        }
-    }
-
-    private fun detectRomDiagnosticsEnabled(): Boolean {
-        val romInfo = (Build.BRAND + "|" + Build.MANUFACTURER + "|" + Build.MODEL + "|"
-                + Build.DEVICE + "|" + Build.PRODUCT + "|" + Build.DISPLAY + "|"
-                + Build.FINGERPRINT).lowercase(Locale.ROOT)
-        for (keyword in ROM_DIAGNOSTIC_KEYWORDS) {
-            if (romInfo.contains(keyword)) return true
-        }
-        return false
     }
 }

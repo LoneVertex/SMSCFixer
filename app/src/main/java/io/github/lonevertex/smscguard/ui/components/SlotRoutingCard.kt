@@ -137,7 +137,7 @@ fun SlotRoutingCard(
                 supportingText = {
                     if (!isValid) {
                         Text(
-                            text = "Must begin with + and contain 5–20 digits",
+                            text = "Must begin with + and contain 5–15 digits",
                             color = MaterialTheme.colorScheme.error
                         )
                     } else {

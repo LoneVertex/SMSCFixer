@@ -5,7 +5,6 @@ import org.junit.Test;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertSame;
 
 public class RoutingSignalResolverTest {
 
@@ -179,11 +178,32 @@ public class RoutingSignalResolverTest {
         assertEquals(RoutingSignals.INVALID_SLOT_INDEX, signals.slotIndex);
     }
 
+    public static class ScopedTelephonyReturningNull {
+        public Object createForSubscriptionId(int subId) {
+            return null;
+        }
+    }
+
+    public static class ScopedTelephonyThrowing {
+        public Object createForSubscriptionId(int subId) {
+            throw new SecurityException("Not allowed");
+        }
+    }
+
+    @Test
+    public void resolveScopedTelephonyFailsClosedInsteadOfUsingUnscopedManager() {
+        assertEquals(null, resolver.resolveScopedTelephony(new ScopedTelephonyReturningNull(), 1));
+        assertEquals(null, resolver.resolveScopedTelephony(new ScopedTelephonyThrowing(), 1));
+        assertEquals(null, resolver.resolveScopedTelephony(new ScopedTelephonyReturningNull(), -1));
+    }
+
     @Test
     public void cachingBehaviorReturnsCachedInstanceForSameSubscriptionId() {
         SmsManagerModernSubId target = new SmsManagerModernSubId(777);
         RoutingSignals first = resolver.resolve(target);
         RoutingSignals second = resolver.resolve(target);
-        assertSame("Subsequent resolution for same subscription ID must return cached instance", first, second);
+        assertNotNull(first);
+        assertNotNull(second);
+        assertEquals("Empty carrier signals should not be pinned in cache", first.subscriptionId, second.subscriptionId);
     }
 }

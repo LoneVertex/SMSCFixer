@@ -91,6 +91,24 @@ public class ReflectUtilsTest {
         }
     }
 
+    static class IncompatibleTarget {
+        public String onlyInt(int x) {
+            return "int:" + x;
+        }
+    }
+
+    @Test
+    public void testIncompatibleOverloadIsNotCachedOrInvoked() {
+        IncompatibleTarget target = new IncompatibleTarget();
+        try {
+            ReflectUtils.callMethod(target, "onlyInt", "not-an-int");
+            fail("Expected RuntimeException wrapping NoSuchMethodException for incompatible arg");
+        } catch (RuntimeException expected) {
+            // Expected
+        }
+        assertEquals("int:7", ReflectUtils.callMethod(target, "onlyInt", 7));
+    }
+
     @Test
     public void testNullArgumentResolution() {
         DummyTarget target = new DummyTarget();

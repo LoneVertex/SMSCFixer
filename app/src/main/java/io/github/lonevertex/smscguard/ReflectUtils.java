@@ -2,12 +2,13 @@ package io.github.lonevertex.smscguard;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
-
 final class ReflectUtils {
-    private static final Map<String, Method> METHOD_CACHE = new ConcurrentHashMap<>();
-    private static final Map<String, Field> FIELD_CACHE = new ConcurrentHashMap<>();
+    private static final int MAX_CACHE_ENTRIES = 128;
+    private static final long CACHE_TTL_MS = 3_600_000L;
+    private static final BoundedTtlCache<String, Method> METHOD_CACHE =
+            new BoundedTtlCache<>(MAX_CACHE_ENTRIES, CACHE_TTL_MS);
+    private static final BoundedTtlCache<String, Field> FIELD_CACHE =
+            new BoundedTtlCache<>(MAX_CACHE_ENTRIES, CACHE_TTL_MS);
 
     private ReflectUtils() {}
 
@@ -54,34 +55,28 @@ final class ReflectUtils {
 
     private static Method getMethod(Class<?> clazz, String methodName, Class<?>[] parameterTypes) throws NoSuchMethodException {
         String cacheKey = getMethodCacheKey(clazz, methodName, parameterTypes);
-        Method cached = METHOD_CACHE.get(cacheKey);
+        long now = System.currentTimeMillis();
+        Method cached = METHOD_CACHE.get(cacheKey, now);
         if (cached != null) {
             return cached;
         }
         Method found = findMethodBestMatch(clazz, methodName, parameterTypes);
         found.setAccessible(true);
-        METHOD_CACHE.put(cacheKey, found);
+        METHOD_CACHE.put(cacheKey, found, now);
         return found;
     }
 
     private static Method findMethodBestMatch(Class<?> clazz, String methodName, Class<?>[] parameterTypes) throws NoSuchMethodException {
         Class<?> current = clazz;
-        Method fallback = null;
         while (current != null) {
             for (Method m : current.getDeclaredMethods()) {
                 if (m.getName().equals(methodName) && m.getParameterTypes().length == parameterTypes.length) {
                     if (isCompatible(m.getParameterTypes(), parameterTypes)) {
                         return m;
                     }
-                    if (fallback == null) {
-                        fallback = m;
-                    }
                 }
             }
             current = current.getSuperclass();
-        }
-        if (fallback != null) {
-            return fallback;
         }
         throw new NoSuchMethodException(clazz.getName() + "#" + methodName);
     }
@@ -115,7 +110,8 @@ final class ReflectUtils {
     }
 
     private static String getMethodCacheKey(Class<?> clazz, String methodName, Class<?>[] parameterTypes) {
-        StringBuilder sb = new StringBuilder(clazz.getName()).append('#').append(methodName);
+        int loaderId = System.identityHashCode(clazz.getClassLoader());
+        StringBuilder sb = new StringBuilder(loaderId + "@").append(clazz.getName()).append('#').append(methodName);
         for (Class<?> p : parameterTypes) {
             sb.append(':').append(p != null ? p.getName() : "null");
         }
@@ -123,14 +119,15 @@ final class ReflectUtils {
     }
 
     private static Field getField(Class<?> clazz, String fieldName) throws NoSuchFieldException {
-        String cacheKey = clazz.getName() + '#' + fieldName;
-        Field cached = FIELD_CACHE.get(cacheKey);
+        String cacheKey = System.identityHashCode(clazz.getClassLoader()) + "@" + clazz.getName() + '#' + fieldName;
+        long now = System.currentTimeMillis();
+        Field cached = FIELD_CACHE.get(cacheKey, now);
         if (cached != null) {
             return cached;
         }
         Field found = findField(clazz, fieldName);
         found.setAccessible(true);
-        FIELD_CACHE.put(cacheKey, found);
+        FIELD_CACHE.put(cacheKey, found, now);
         return found;
     }
 

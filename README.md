@@ -13,7 +13,7 @@
   <a href="https://github.com/LoneVertex/SMSCFixer/releases/latest"><img src="https://img.shields.io/badge/Release-v2.1.0-0080FF?logo=github" alt="Latest Release: v2.1.0" /></a>
   <a href="https://developer.android.com"><img src="https://img.shields.io/badge/Android-API%2021--36-3DDC84?logo=android&logoColor=white" alt="Android API 21-36" /></a>
   <a href="https://github.com/libxposed"><img src="https://img.shields.io/badge/libxposed-API%20102-8A2BE2" alt="Libxposed API 102" /></a>
-  <a href="https://kotlinlang.org"><img src="https://img.shields.io/badge/Kotlin-2.0.21-7F52FF?logo=kotlin&logoColor=white" alt="Kotlin" /></a>
+  <a href="https://kotlinlang.org"><img src="https://img.shields.io/badge/Kotlin-2.0.0-7F52FF?logo=kotlin&logoColor=white" alt="Kotlin" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-yellow.svg" alt="License: MIT" /></a>
   <a href="https://github.com/LoneVertex/SMSCFixer"><img src="https://img.shields.io/badge/Tests-81%20Passing-success" alt="Tests" /></a>
 </p>
@@ -57,7 +57,7 @@ Custom carrier addresses can be entered directly in the settings dashboard using
 ## Installation & Setup
 
 ### Prerequisites
-1. Rooted Android device running **Android 5.0 (API 21)** up to **Android 16 Developer Preview (Platform API 36)**.
+1. Rooted Android device running **Android 5.0 (API 21)** up to **Android 16 (Platform API 36)**.
 2. An active LSPosed framework installation (e.g., [LSPosed](https://github.com/LSPosed/LSPosed) or modern Zygisk-based variants).
 
 ### Quick Start
@@ -172,7 +172,7 @@ SMSCFixer/
 │   │       ├── module.prop                 # API 102 module descriptor
 │   │       ├── java_init.list              # Entry point registration
 │   │       └── scope.list                  # Target process scope allowlist
-│   └── src/test/                           # 81 hermetic unit test suites
+│   └── src/test/                           # 81 unit tests across 12 test classes
 ├── docs/                                   # Architecture, security, operations & audit docs
 │   ├── operations/                         # Device compatibility registry & runbooks
 │   ├── production/                         # Migration & rollback evidence

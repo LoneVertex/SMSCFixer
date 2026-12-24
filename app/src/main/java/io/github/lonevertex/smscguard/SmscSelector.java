@@ -59,13 +59,6 @@ public final class SmscSelector {
         if (config == null) {
             return SelectionResult.preserve(DecisionReason.UNKNOWN_ROUTING_SIGNALS);
         }
-        if (slotIndex == 1) {
-            return SelectionResult.replace(config.secondarySmsc, DecisionReason.SLOT_SECONDARY);
-        }
-        if (slotIndex == 0) {
-            return SelectionResult.replace(config.primarySmsc, DecisionReason.SLOT_PRIMARY);
-        }
-
         String normalizedMccMnc = normalizeMccMnc(carrierMccMnc);
         String mccMncMatched = normalizedMccMnc.isEmpty()
                 ? null
@@ -75,6 +68,27 @@ public final class SmscSelector {
         String carrierMatched = normalizedCarrierName.isEmpty()
                 ? null
                 : config.carrierNameFallbacks.get(normalizedCarrierName);
+
+        if (slotIndex == 1) {
+            if (!isConfigured(config.secondarySmsc)) {
+                return SelectionResult.preserve(DecisionReason.UNKNOWN_ROUTING_SIGNALS);
+            }
+            if ((isConfigured(mccMncMatched) && !mccMncMatched.equals(config.secondarySmsc))
+                    || (isConfigured(carrierMatched) && !carrierMatched.equals(config.secondarySmsc))) {
+                return SelectionResult.preserve(DecisionReason.AMBIGUOUS_CARRIER_SIGNALS);
+            }
+            return SelectionResult.replace(config.secondarySmsc, DecisionReason.SLOT_SECONDARY);
+        }
+        if (slotIndex == 0) {
+            if (!isConfigured(config.primarySmsc)) {
+                return SelectionResult.preserve(DecisionReason.UNKNOWN_ROUTING_SIGNALS);
+            }
+            if ((isConfigured(mccMncMatched) && !mccMncMatched.equals(config.primarySmsc))
+                    || (isConfigured(carrierMatched) && !carrierMatched.equals(config.primarySmsc))) {
+                return SelectionResult.preserve(DecisionReason.AMBIGUOUS_CARRIER_SIGNALS);
+            }
+            return SelectionResult.replace(config.primarySmsc, DecisionReason.SLOT_PRIMARY);
+        }
 
         if (isConfigured(mccMncMatched) && isConfigured(carrierMatched)
                 && !mccMncMatched.equals(carrierMatched)) {

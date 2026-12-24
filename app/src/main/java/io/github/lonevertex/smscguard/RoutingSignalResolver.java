@@ -34,7 +34,8 @@ final class RoutingSignalResolver {
         int slotIndex = resolveSlotIndex(subscriptionId, smsManager);
         CarrierInfo carrierInfo = resolveCarrierInfo(subscriptionId);
         RoutingSignals resolved = new RoutingSignals(subscriptionId, slotIndex, carrierInfo.carrierName, carrierInfo.mccMnc);
-        if (subscriptionId != RoutingSignals.INVALID_SUBSCRIPTION_ID) {
+        boolean hasCarrierSignals = !carrierInfo.carrierName.isEmpty() || !carrierInfo.mccMnc.isEmpty();
+        if (subscriptionId != RoutingSignals.INVALID_SUBSCRIPTION_ID && hasCarrierSignals) {
             routingCache.put(subscriptionId, resolved, now);
         }
         return resolved;
@@ -97,6 +98,9 @@ final class RoutingSignalResolver {
             return new CarrierInfo("", "");
         }
         Object scopedTelephony = resolveScopedTelephony(telephony, subscriptionId);
+        if (scopedTelephony == null) {
+            return new CarrierInfo("", "");
+        }
         String carrierName = readSimOperatorName(scopedTelephony);
         String mccMnc = readSimOperator(scopedTelephony);
         return new CarrierInfo(carrierName, mccMnc);
@@ -111,16 +115,15 @@ final class RoutingSignalResolver {
         }
     }
 
-    private Object resolveScopedTelephony(Object telephony, int subscriptionId) {
-        if (subscriptionId < 0) {
-            return telephony;
+    Object resolveScopedTelephony(Object telephony, int subscriptionId) {
+        if (subscriptionId < 0 || telephony == null) {
+            return null;
         }
         try {
-            Object candidate = ReflectUtils.callMethod(telephony, "createForSubscriptionId", subscriptionId);
-            return candidate != null ? candidate : telephony;
+            return ReflectUtils.callMethod(telephony, "createForSubscriptionId", subscriptionId);
         } catch (Throwable error) {
             logReflectionFailure("carrier:create_for_subscription", error);
-            return telephony;
+            return null;
         }
     }
 
