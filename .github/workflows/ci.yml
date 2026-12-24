@@ -21,7 +21,7 @@ jobs:
           java-version: '17'
       - name: Validate Gradle wrapper
         uses: >-
-          gradle/actions/wrapper-validation@ed408507eac070d1f99cc633dbcf757c94c7933a
+          gradle/actions/wrapper-validation@e8fca55a592a1b6a1217db26eec54c8faaf5aceb
       - name: Enforce PR release notes sections
         if: github.event_name == 'pull_request' && github.event.pull_request.user.login != 'dependabot[bot]'
         env:
