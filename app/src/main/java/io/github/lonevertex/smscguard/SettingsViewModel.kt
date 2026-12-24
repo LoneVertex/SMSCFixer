@@ -38,7 +38,7 @@ data class SettingsUiState(
     val status: UiStatus? = null,
     val sanitizedRoutingDecision: String? = null,
     val simulationStep: Int = 0,
-    val appVersion: String = "v2.1.0",
+    val appVersion: String = "v2.2.0",
     val isReady: Boolean = true
 )
 
@@ -91,7 +91,7 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
             val app = getApplication<Application>()
             val info = app.packageManager.getPackageInfo(app.packageName, 0)
             info.versionName?.let { if (it.startsWith("v")) it else "v$it" }
-        }.getOrNull() ?: "v2.1.0"
+        }.getOrNull() ?: "v2.2.0"
 
         _uiState.update { state ->
             state.copy(
