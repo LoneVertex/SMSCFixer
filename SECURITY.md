@@ -6,8 +6,9 @@ Security updates and patches are actively maintained for the following versions 
 
 | Version | Supported          | Security State |
 | ------- | ------------------ | -------------- |
-| 2.0.x   | :white_check_mark: | Active (Libxposed API 102 & Service IPC) |
-| < 2.0.0 | :x:                | Deprecated / EOL (`com.smscfixer` legacy) |
+| 2.2.x   | :white_check_mark: | Active (Libxposed API 102 & Service IPC) |
+| 2.0.x – 2.1.x | :x: | Superseded (upgrade to `2.2.x`) |
+| < 2.0.0 | :x: | Deprecated / EOL (`com.smscfixer` legacy) |
 
 ---
 

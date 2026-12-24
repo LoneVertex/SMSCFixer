@@ -49,6 +49,10 @@ jobs:
           )"
           test -n "${version_name}"
           ./scripts/verify_release_config.sh "v${version_name}"
+      - name: Check shell and Python script syntax
+        run: |
+          bash -n scripts/*.sh
+          python3 -m py_compile scripts/generate_launcher_assets.py
       - name: Lint, unit tests, and APK compilation
         run: >-
           ./gradlew --no-daemon lint test assembleDebug assembleRelease

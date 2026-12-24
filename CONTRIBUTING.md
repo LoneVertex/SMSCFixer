@@ -80,7 +80,7 @@ We follow the [Conventional Commits](https://www.conventionalcommits.org/) speci
 Our GitHub Actions CI pipeline enforces high quality gates. In particular, `.github/workflows/ci.yml` strictly checks for three mandatory markdown sections in every pull request description:
 
 1. `## Risk`: An honest assessment of potential regression risks, telephony impact, or device compatibility implications.
-2. `## Testing Evidence`: Concrete output demonstrating that tests and lint passed locally (e.g. `80/80 unit tests passing`).
+2. `## Testing Evidence`: Concrete output demonstrating that tests and lint passed locally (e.g. `86/86 unit tests passing`).
 3. `## Rollback Notes`: Clear instructions explaining how to revert the change or recover if an issue is discovered.
 
 *PRs missing any of these three sections will automatically fail CI.* We provide `.github/PULL_REQUEST_TEMPLATE.md` to help you fill them out easily.
