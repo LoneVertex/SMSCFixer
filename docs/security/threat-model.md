@@ -18,4 +18,4 @@ The protected assets are SMSC routing correctness by subscription/slot, the vali
 
 ## Residual risks
 
-Cross-process preference sharing utilizes modern Binder IPC via Libxposed API 102 `XposedService` and `RemotePreferences`, completely eliminating legacy filesystem mode dependencies. Vendor telephony implementation variance and real carrier delivery cannot be proven by repository tests alone. A supported profile is therefore defined by the evidence in the device validation matrix rather than by the presence of a generic hook alone.
+Cross-process preference sharing uses Binder IPC via Libxposed API 102 `XposedService` and `RemotePreferences`, removing legacy filesystem mode dependencies. Vendor telephony variance and real carrier delivery cannot be proven by repository tests alone, so a supported profile is defined by evidence in the device validation matrix.

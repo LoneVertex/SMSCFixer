@@ -36,6 +36,7 @@ local.properties
 *.jks
 *.keystore
 *.p12
+*.pfx
 *.p8
 *.key
 *.pem
@@ -63,6 +64,9 @@ local.properties
 .DS_Store
 .DS_Store?
 ._*
+.AppleDouble
+.LSOverride
+__MACOSX/
 .Spotlight-V100
 .Trashes
 ehthumbs.db
@@ -70,14 +74,28 @@ Thumbs.db
 desktop.ini
 
 # ------------------------------------------------------------------------------
-# Logs & Diagnostic Dumps
+# Logs, Dumps & Temp Files
 # ------------------------------------------------------------------------------
 *.log
 *.dump
+*.bak
+*.orig
+*.rej
+*.temp
 hs_err_pid*
 replay_pid*
 __pycache__/
 *.py[cod]
+
+# ------------------------------------------------------------------------------
+# Local Databases & Tool Credentials
+# ------------------------------------------------------------------------------
+*.sqlite
+*.sqlite3
+*.db
+.netrc
+.npmrc
+.pypirc
 
 # ------------------------------------------------------------------------------
 # AI Agent Scratchpads & Ephemeral Planning Files

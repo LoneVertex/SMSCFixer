@@ -14,9 +14,7 @@ Security updates and patches are actively maintained for the following versions 
 
 ## Reporting a Vulnerability
 
-We take the security and privacy of SMSC Guard seriously. Because SMSC Guard operates as a high-privilege Android LSPosed module intercepting telephony framework operations, strict security and privacy boundaries are enforced by design.
-
-If you believe you have discovered a vulnerability, security flaw, or privacy violation (such as unintended PII logging or privilege boundary bypass), **please do not open a public GitHub issue**.
+SMSC Guard intercepts Android telephony calls through LSPosed. If you find a vulnerability or privacy bug (such as unintended PII logging or scope bypass), **do not open a public GitHub issue**.
 
 ### Reporting Channel
 - **Email:** [minaalaa141@gmail.com](mailto:minaalaa141@gmail.com)
@@ -40,7 +38,7 @@ Please include the following details in your report:
 
 ## Security Principles & Privacy Guarantees
 
-1. **Zero PII Logging:** The module is strictly prohibited from persisting or logging message bodies, recipient phone numbers, IMSI/IMEI, carrier secrets, or subscriber identifiers.
-2. **Fail-Safe Preserving:** In any ambiguous state, exception, or carrier mismatch, the module preserves the system's original SMSC without interfering or failing silently.
-3. **Protected IPC:** All configuration synchronization operates exclusively through official `XposedService` contracts. Legacy world-readable modes (`Context.MODE_WORLD_READABLE`) and filesystem permission overrides are permanently banned.
-4. **Scoped Injection:** Injection is explicitly restricted via `META-INF/xposed/scope.list` to authorized telephony and messaging packages.
+1. **No PII Logging:** Message bodies, recipient numbers, IMSI/IMEI values, and carrier secrets are never logged or persisted.
+2. **Fail-Safe Defaults:** Ambiguous signals, exceptions, or carrier mismatches preserve the system's original SMSC.
+3. **Service IPC Only:** Configuration sync uses `XposedService` contracts without `Context.MODE_WORLD_READABLE` or filesystem permission overrides.
+4. **Scoped Injection:** Injection is limited to packages listed in `META-INF/xposed/scope.list` and configured in LSPosed.
