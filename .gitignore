@@ -76,6 +76,8 @@ desktop.ini
 *.dump
 hs_err_pid*
 replay_pid*
+__pycache__/
+*.py[cod]
 
 # ------------------------------------------------------------------------------
 # AI Agent Scratchpads & Ephemeral Planning Files
